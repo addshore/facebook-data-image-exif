@@ -91,6 +91,10 @@ public class ProcessingTask extends Task {
             { return filename.endsWith(".html"); }
         } );
 
+        if (albumJsonFiles == null || albumHtmlFiles == null) {
+            throw new IOException("Cannot read album directory: " + albumDir);
+        }
+
         appendMessage(albumJsonFiles.length + " JSON album files found");
         appendMessage(albumHtmlFiles.length + " HTML album files found");
 
@@ -179,10 +183,10 @@ public class ProcessingTask extends Task {
     }
 
     private Boolean processFile( JSONObject photoData ) throws JSONException, IOException {
-        File imageFile = new File(dir.getParentFile().toPath().toString() + File.separator + photoData.getString("uri"));
+        File imageFile = ExportPaths.resolveImage(dir, photoData.getString("uri"));
         appendDebugMessage("Image file path: " + imageFile.getPath());
 
-        if( !imageFile.exists() ) {
+        if( !imageFile.isFile() ) {
             appendMessage( "ERROR: the file does not exist in the expected location. Is your download complete?" );
             return false;
         }
