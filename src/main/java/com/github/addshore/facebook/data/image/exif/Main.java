@@ -124,6 +124,9 @@ public class Main extends Application {
             view.toolInput.setPromptText("Example: /usr/bin/exiftool");
         }
 
+        view.hyperLinkExifHelp.setOnAction(event -> getHostServices().showDocument(
+                "https://addshore.com/2020/04/add-exif-data-back-to-facebook-images-0-10/"));
+
         // Try to pre fill the data input field with the test data location for development
         try {
             final File devTestExportPath = getDevTestFacebookExport();
@@ -145,7 +148,7 @@ public class Main extends Application {
         view.dirInputBrowse.setOnAction(this.getBrowseButtonClickEventHandler(view.dirInput, JFileChooser.DIRECTORIES_ONLY));
         view.toolInputBrowse.setOnAction(this.getBrowseButtonClickEventHandler(view.toolInput, JFileChooser.FILES_ONLY));
 
-        return new Scene(view.dataEntryView, 500, 250);
+        return new Scene(view.dataEntryView, 540, 330);
     }
 
     private EventHandler<ActionEvent> getBrowseButtonClickEventHandler( TextField input, int selectionMode ) {
