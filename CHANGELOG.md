@@ -1,3 +1,11 @@
+#### 0.13 (23 December 2026)
+
+* Support both newer Facebook export directory layouts (`your_activity_across_facebook` and `your_facebook_activity`), as well as the original `posts` layout ([#24](https://github.com/addshore/facebook-data-image-exif/issues/24)).
+* Fix handling of photo timestamps stored as JSON numbers as well as strings.
+* Explain the date selection behaviour in the UI ([#5](https://github.com/addshore/facebook-data-image-exif/issues/5)).
+* Replace JFoenix controls with standard JavaFX controls to fix startup compatibility, and use native file and directory choosers for Browse ([#26](https://github.com/addshore/facebook-data-image-exif/issues/26), [#6](https://github.com/addshore/facebook-data-image-exif/issues/6)).
+* Update dependencies and GitHub Actions, remove the unused Maven model dependency, and add automated regression tests.
+
 #### 0.12 (21 January 2021)
 
 * Update expected directory name from 'photos_and_videos' to 'posts' ([Thanks loganrosen](https://github.com/addshore/facebook-data-image-exif/pull/22))

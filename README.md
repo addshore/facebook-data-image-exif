@@ -1,17 +1,13 @@
 # Facebook Data Image Exif Tool
 
-Per https://github.com/addshore/facebook-data-image-exif/issues/6#issuecomment-3076037518
-
-**You may want to use the following fork**, as Facebook changed some of the folder names used within the export. https://github.com/TanJunHong/facebook-data-image-exif/tree/master
-
----------
-
 [![Release](https://img.shields.io/github/release/addshore/facebook-data-image-exif.svg?style=flat-square)](https://github.com/addshore/facebook-data-image-exif/releases/latest)
 ![GitHub Workflow Status](https://github.com/addshore/facebook-data-image-exif/actions/workflows/maven.yml/badge.svg)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE)
 
 
 A simple tool, written in Java, to add EXIF data back to images downloaded in a Facebook data export.
+
+Version 0.13 supports the original and newer Facebook export directory layouts.
 
 Instructions can be found [here](https://addshore.com/2020/04/add-exif-data-back-to-facebook-images-0-10/)
 
