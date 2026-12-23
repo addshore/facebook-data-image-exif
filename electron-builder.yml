@@ -1,0 +1,42 @@
+appId: com.github.addshore.facebook-data-image-exif
+productName: Facebook Data Image EXIF
+directories:
+  output: release
+files:
+  - dist/**
+  - desktop/main.cjs
+  - desktop/preload.cjs
+  - desktop/files.cjs
+  - desktop/icon.png
+  - package.json
+  - "!node_modules/**"
+asar: true
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  grantFileProtocolExtraPrivileges: false
+  onlyLoadAppFromAsar: true
+artifactName: facebook-data-image-exif-${version}-${os}-${arch}.${ext}
+win:
+  icon: desktop/icon.png
+  executableName: facebook-data-image-exif
+  target:
+    - portable
+    - zip
+  signAndEditExecutable: false
+mac:
+  icon: desktop/icon.png
+  target:
+    - zip
+  identity: "-"
+  hardenedRuntime: false
+  category: public.app-category.photography
+linux:
+  icon: desktop/icon.png
+  executableName: facebook-data-image-exif
+  target:
+    - tar.gz
+    - AppImage
+  category: Graphics
+publish: null
