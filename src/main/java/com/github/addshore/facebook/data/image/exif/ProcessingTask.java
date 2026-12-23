@@ -12,8 +12,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.*;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -218,40 +216,8 @@ public class ProcessingTask extends Task {
             return false;
         }
 
-        // Figure out the time the picture was taken
-        String takenTimestamp = null;
-        if (photoMetaData.has("taken_timestamp")) {
-            // Keep timestamp as is
-            takenTimestamp = photoMetaData.getString("taken_timestamp");
-            appendDebugMessage(StandardTag.DATE_TIME_ORIGINAL + " got from taken_timestamp of media file:" + takenTimestamp);
-        } else if (photoMetaData.has("modified_timestamp")) {
-            // It's missing, replace with modified
-            takenTimestamp = photoMetaData.getString("modified_timestamp");
-            appendDebugMessage(StandardTag.DATE_TIME_ORIGINAL + " got from modified_timestamp of media file:" + takenTimestamp);
-        } else if(photoMetaData.has("creation_timestamp")) {
-            // Fallback to the creation timestamp
-            takenTimestamp = photoMetaData.getString("creation_timestamp");
-            appendDebugMessage(StandardTag.DATE_TIME_ORIGINAL + " got from creation_timestamp of media file:" + takenTimestamp);
-        } else if(photoData.has("creation_timestamp")) {
-            // Fallback to the facebook upload creation timestamp, rather than one from the media file itself..
-            takenTimestamp = photoData.getString("creation_timestamp");
-            appendDebugMessage(StandardTag.DATE_TIME_ORIGINAL + " got from creation_timestamp of facebook upload:" + takenTimestamp);
-        } else{
-            appendDebugMessage(StandardTag.DATE_TIME_ORIGINAL + " could not find a source");
-        }
-        if(takenTimestamp != null) {
-            takenTimestamp = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss").format(new Date(Long.parseLong(takenTimestamp) * 1000));
-        }
-
-        // And set a modified timestamp
-        String modifiedTimestamp;
-        if (photoMetaData.has("modified_timestamp")) {
-            modifiedTimestamp = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss").format(new Date(Long.parseLong(photoMetaData.getString("modified_timestamp")) * 1000));
-            appendDebugMessage(CustomTag.MODIFYDATE + " got from modified_timestamp:" + photoMetaData.getString("modified_timestamp"));
-        } else {
-            modifiedTimestamp = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss").format(new Date());
-            appendDebugMessage(CustomTag.MODIFYDATE + " could not find a source, using today");
-        }
+        String takenTimestamp = PhotoTimestamps.taken(photoMetaData, photoData, this::appendDebugMessage);
+        String modifiedTimestamp = PhotoTimestamps.modified(photoMetaData, this::appendDebugMessage);
 
         // fstop
         String fStop = null;
