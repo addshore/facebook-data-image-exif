@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, mkdir, readFile, writeFile, symlink, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, symlink, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -76,7 +76,8 @@ describe('desktop selected-file scope', () => {
   });
   it('checks source again after backup creation and does not overwrite an external edit', async () => {
     const { source, files } = await fixture();
-    const originalPath = join(source, 'photos/a.jpg');
+    // Native folder selection canonicalizes symlinked temp directories (e.g. macOS /var).
+    const originalPath = await realpath(join(source, 'photos/a.jpg'));
     const backupPath = originalPath + '_original';
     await files.selectSource(source);
     const realLink = nativeFs.link;

@@ -65,7 +65,11 @@ jobs:
       - run: npm run package:desktop
       - name: Start packaged application (Linux)
         if: runner.os == 'Linux'
-        run: xvfb-run -a node desktop/smoke.cjs
+        # Configure only the unpacked CI smoke-test helper, not distributed archives.
+        run: |
+          sudo chown root:root release/linux-unpacked/chrome-sandbox
+          sudo chmod 4755 release/linux-unpacked/chrome-sandbox
+          xvfb-run -a node desktop/smoke.cjs
       - name: Start packaged application (Windows and macOS)
         if: runner.os != 'Linux'
         run: node desktop/smoke.cjs
