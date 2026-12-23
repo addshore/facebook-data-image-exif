@@ -8,11 +8,23 @@ on:
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
+    name: build (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64
+          - os: windows-latest
+            platform: windows-x64
+          - os: macos-15-intel
+            platform: macos-x64
+          - os: macos-15
+            platform: macos-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
 
     steps:
-
       - uses: actions/checkout@v7
 
       - name: Set up JDK
@@ -24,8 +36,17 @@ jobs:
       - name: Build with Maven
         run: mvn -B package --file pom.xml
 
+      - name: Test packaged app (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python3 scripts/smoke-test.py ${{ matrix.platform }}
+
+      - name: Test packaged app (Windows and macOS)
+        if: runner.os != 'Linux'
+        run: python scripts/smoke-test.py ${{ matrix.platform }}
+
       - name: Upload Maven Build Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: mvn-build-output
-          path: target
+          name: mvn-build-output-${{ matrix.platform }}
+          path: dist/facebook-data-image-exif-${{ matrix.platform }}.jar
+          if-no-files-found: error
