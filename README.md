@@ -7,8 +7,8 @@ Per https://github.com/addshore/facebook-data-image-exif/issues/6#issuecomment-3
 ---------
 
 [![Release](https://img.shields.io/github/release/addshore/facebook-data-image-exif.svg?style=flat-square)](https://github.com/addshore/facebook-data-image-exif/releases/latest)
-![GitHub Workflow Status](https://img.shields.io/github/workflow/status/addshore/facebook-data-image-exif/Java%20CI%20with%20Maven)
-[![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
+![GitHub Workflow Status](https://github.com/addshore/facebook-data-image-exif/actions/workflows/maven.yml/badge.svg)
+[![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE)
 
 
 A simple tool, written in Java, to add EXIF data back to images downloaded in a Facebook data export.
