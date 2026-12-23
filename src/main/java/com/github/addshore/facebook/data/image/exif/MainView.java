@@ -30,6 +30,7 @@ public class MainView {
     public final Hyperlink hyperLinkAddshore;
     public final Hyperlink hyperLinkCoffee;
     public final Hyperlink hyperLinkExif;
+    public final Hyperlink hyperLinkExifHelp;
 
     public final Button runButton;
     public final Button dryRunButton;
@@ -60,6 +61,7 @@ public class MainView {
         hyperLinkAddshore = (Hyperlink) linksGrid.getChildren().get(1);
         hyperLinkCoffee = (Hyperlink) linksGrid.getChildren().get(2);
         hyperLinkExif = (Hyperlink) linksGrid.getChildren().get(3);
+        hyperLinkExifHelp = (Hyperlink) dataEntryView.lookup("#exifHelpLink");
 
         // Submission grid
         submitGrid = (GridPane) dataEntryView.getChildren().get(6);
