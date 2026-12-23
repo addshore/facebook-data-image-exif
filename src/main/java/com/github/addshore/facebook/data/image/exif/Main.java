@@ -48,6 +48,18 @@ public class Main extends Application {
 
         stage.setScene( dataEntryScene );
         stage.show();
+
+        if (getParameters().getRaw().contains("--smoke-test")) {
+            Platform.runLater(() -> {
+                if (!stage.isShowing() || !view.versionLabel.getText().equals("Version: " + version)) {
+                    throw new IllegalStateException("Main window failed to initialize");
+                }
+                stage.getScene().getRoot().applyCss();
+                stage.getScene().getRoot().layout();
+                System.out.println("SMOKE_TEST_OK " + version);
+                Platform.exit();
+            });
+        }
     }
 
     /**

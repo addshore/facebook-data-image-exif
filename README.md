@@ -11,7 +11,15 @@ Version 0.13 supports the original and newer Facebook export directory layouts.
 
 Instructions can be found [here](https://addshore.com/2020/04/add-exif-data-back-to-facebook-images-0-10/)
 
-Downloads can be found on [the releases page!](https://github.com/addshore/facebook-data-image-exif/releases)
+Downloads can be found on [the releases page!](https://github.com/addshore/facebook-data-image-exif/releases).
+Choose the JAR for your operating system and CPU (Linux x64, Windows x64, Intel Mac or Apple Silicon Mac).
+Install Java 11 or later and [ExifTool](https://exiftool.org/), then run:
+
+```sh
+java -jar facebook-data-image-exif-<platform>.jar
+```
+
+JavaFX is included in the platform-specific JAR. The JAR does not include a Java runtime or ExifTool.
 
 ![](https://i.imgur.com/1pKZNPC.png)
 
@@ -33,7 +41,7 @@ JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64/ mvn clean package
 
 Github actions are configured on this repository and will build JARs for you.
 
-You will find these JARs in the build output of Pull Requests.
+Each platform job launches its assembled JAR before uploading it as a build artifact. You will find the JARs in the build output of Pull Requests.
 
 ### Releasing
 
@@ -47,8 +55,8 @@ Make the release:
 - "Draft a new release on Github"
 - Enter the tag for the version you coded in
 - Enter the changelog into the release description
-- Rename the JAR you tested "with-dependencies" to "facebook-data-image-exif.jar"
-- Attach the JAR to the release
+- Download the platform-specific JARs from the successful build of the release commit
+- Attach all tested platform JARs to the release
 - Hit "Publish release"
 - TADA!
 
