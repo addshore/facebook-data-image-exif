@@ -69,6 +69,8 @@ export function App() {
   const [cancelled,setCancelled]=useState(false)
   const [runProblem,setRunProblem]=useState<'partial'|'failed'|null>(null)
   const [debug,setDebug]=useState(false)
+  const [advanced,setAdvanced]=useState(false)
+  const [showFiles,setShowFiles]=useState(false)
   const chosen=useRef<Source | undefined>(undefined)
   const aborter=useRef<AbortController | undefined>(undefined)
   const nativeFolder=useRef<HTMLInputElement>(null)
@@ -91,7 +93,7 @@ export function App() {
     try {
       const p=supportedPlan(await planExport(s.files,{signal:c.signal,timeZone:z||undefined,rootName:s.rootName}))
       if (!alive.current||c.signal.aborted) return
-      setPlan(p);setAppliedZone(z);setView('review');setFilter('all');setQuery('');setLimit(50)
+      setPlan(p);setAppliedZone(z);setView('review');if(p.entries.some(e=>e.status==='error'))setShowFiles(true);setFilter('all');setQuery('');setLimit(50)
       if (!p.entries.length) setNotice('No media entries were found. Check that your Facebook export was requested in JSON format and contains the associated photos.')
     } catch(e) {
       if (!isAbort(e)) setNotice(fail(e))
@@ -108,7 +110,7 @@ export function App() {
       if (!s) return
       if(controller.signal.aborted){await s.close?.();return}
       await chosen.current?.close?.()
-      chosen.current=s;setSource(s);setPlan(undefined);setView('source');setMode('zip');setOverwrite(false)
+      chosen.current=s;setSource(s);setPlan(undefined);setView('source');setMode('zip');setOverwrite(false);setAdvanced(false);setShowFiles(false)
       await analyze(s)
     } catch(e) {if(!isAbort(e))setNotice(fail(e))}
     finally {if(aborter.current===controller){aborter.current=undefined;setBusy(null)}}
@@ -229,7 +231,7 @@ export function App() {
           {notice&&<div className="notice" role="alert"><Icon name="info"/><span>{notice}</span><button aria-label="Dismiss message" onClick={()=>setNotice('')}><Icon name="close" size={16}/></button></div>}
           {view==='source'&&<section>
             <div className="eyebrow">STEP 01 / SELECT</div>
-            <h1>Bring your memories<br className="desktop-break"/> back to life.</h1>
+            <h1>Restore your photo metadata.</h1>
             <p className="lead">Restore dates and camera information embedded in your Facebook export, so your photos make sense outside Facebook again.</p>
             <div className={'drop-zone '+(busy?'working':'')} onDragOver={e=>e.preventDefault()} onDrop={handleDrop}>
               <div className="folder-art"><Icon name="folder" size={37}/><span className="folder-mini"><Icon name="check" size={14}/></span></div>
@@ -255,25 +257,26 @@ export function App() {
             <div className="source-strip"><Icon name="folder"/><div><strong>{source.name}</strong><small>{number(source.files.length)} files selected · {plan.layouts.join(', ')||'Format not detected'}</small></div><span className="tag neutral">Local files</span></div>
             <div className="metrics"><Metric label="Ready to restore" value={ready.length} variant="success"/><Metric label="Skipped" value={skipped}/><Metric label="Needs attention" value={errors} variant={errors?'danger':''}/></div>
             {plan.diagnostics.length>0&&<details className="diagnostics"><summary>Export notes ({plan.diagnostics.length})</summary><ul>{plan.diagnostics.map((d,i)=><li key={i}>{d}</li>)}</ul></details>}
-            <div className="settings-card">
+            <div className="settings-card" hidden={!advanced}>
               <div><h3>Photo date timezone</h3><p>Unix timestamps are converted to the selected timezone. The original Java tool used your local timezone. Planned timezone: {appliedZone}.</p></div>
               <div className="timezone-control"><label htmlFor="zone">Timezone</label><select id="zone" value={zone} onChange={e=>setZone(e.target.value)} disabled={!!busy}><option value="local">Local ({timeZone})</option><option value="UTC">UTC</option><option value="custom">Other (IANA)</option></select>{zone==='custom'&&<input aria-label="IANA timezone" placeholder="Europe/London" value={customZone} onChange={e=>setCustomZone(e.target.value)} disabled={!!busy}/>}<button disabled={!!busy||(zone==='custom'&&!customZone)} className="secondary compact" onClick={()=>{try{new Intl.DateTimeFormat('en',{timeZone:shownZone});void analyze(source,shownZone)}catch(e){setNotice('Invalid timezone: '+fail(e))}}}>Apply timezone</button></div>
             </div>
-            <div className="table-card">
-              <div className="table-toolbar"><h3>Media in export <span>{number(plan.entries.length)}</span></h3><div className="filters"><input placeholder="Find a file…" aria-label="Find a file" value={query} onChange={e=>{setQuery(e.target.value);setLimit(50)}}/><select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setLimit(50)}}><option value="all">All files</option><option value="ready">Ready</option><option value="skipped">Skipped</option><option value="error">Errors</option></select></div></div>
+            <div className="table-card"><button type="button" className="disclosure" aria-expanded={showFiles} onClick={()=>setShowFiles(v=>!v)}>{showFiles?"▾":"▸"} View {number(plan.entries.length)} files and metadata</button>
+              <div hidden={!showFiles}><div className="table-toolbar"><h3>Media in export <span>{number(plan.entries.length)}</span></h3><div className="filters"><input placeholder="Find a file…" aria-label="Find a file" value={query} onChange={e=>{setQuery(e.target.value);setLimit(50)}}/><select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setLimit(50)}}><option value="all">All files</option><option value="ready">Ready</option><option value="skipped">Skipped</option><option value="error">Errors</option></select></div></div>
               <div className="table-scroll"><table><thead><tr><th>File / path</th><th>Date taken</th><th>Status</th><th><span className="sr-only">Details</span></th></tr></thead><tbody>{visible.slice(0,limit).map((e,i)=><tr key={e.path+':'+i}><td title={e.path}><strong>{e.path.split('/').pop()}</strong><small>{e.path}</small></td><td>{String(e.tags.DateTimeOriginal??'–')}</td><td><span className={'tag '+e.status}>{e.status==='error'?'Error':e.status==='ready'?'Ready':'Skipped'}</span>{e.reason&&<small>{e.reason}</small>}</td><td><button className="small-link" onClick={()=>void inspect(e)}>Details</button></td></tr>)}</tbody></table>{!visible.length&&<p className="empty">No matching media entries.</p>}</div>
               {visible.length>limit&&<button className="more" onClick={()=>setLimit(n=>n+100)}>Show more ({number(visible.length-limit)} remaining)</button>}
-            </div>
+            </div></div>
             <div className="settings-card output-settings">
-              <div><h3>Save restored photos</h3><p>Choose how to save the files. Originals remain unchanged unless you choose otherwise.</p></div>
+              <div><h3>Save restored photos</h3><p>By default, restored photos are saved as new copies.</p></div>
               <div className="output-options" role="radiogroup" aria-label="Output option">
                 <label className={mode==='zip'?'chosen':''}><input type="radio" name="output" checked={mode==='zip'} onChange={()=>{setMode('zip');setOverwrite(false)}}/> <span><b>Download ZIP</b><small>New copies, up to 1 GiB</small></span></label>
                 {canCopyToFolder(source)&&<label className={mode==='copy'?'chosen':''}><input type="radio" name="output" checked={mode==='copy'} onChange={()=>{setMode('copy');setOverwrite(false)}}/><span><b>Save to another folder</b><small>New copies, good for large exports</small></span></label>}
-                {canWriteOriginals(source)&&<><label className={mode==='backup'?'chosen':''}><input type="radio" name="output" checked={mode==='backup'} onChange={()=>{setMode('backup');setOverwrite(false)}}/><span><b>Modify with backup</b><small>Save each original as _original</small></span></label><label className={mode==='overwrite'?'chosen':''}><input type="radio" name="output" checked={mode==='overwrite'} onChange={()=>setMode('overwrite')}/><span><b>Overwrite originals</b><small>Only if you have your own backup</small></span></label></>}
+                {(advanced||mode==='backup'||mode==='overwrite')&&canWriteOriginals(source)&&<><label className={mode==='backup'?'chosen':''}><input type="radio" name="output" checked={mode==='backup'} onChange={()=>{setMode('backup');setOverwrite(false)}}/><span><b>Modify with backup</b><small>Save each original as _original</small></span></label><label className={mode==='overwrite'?'chosen':''}><input type="radio" name="output" checked={mode==='overwrite'} onChange={()=>setMode('overwrite')}/><span><b>Overwrite originals</b><small>Only if you have your own backup</small></span></label></>}
               </div>
               {mode==='overwrite'&&<label className="warning"><input type="checkbox" checked={overwrite} onChange={e=>setOverwrite(e.target.checked)}/> I understand that this replaces original files without a backup.</label>}
-              <label className="checkbox"><input type="checkbox" checked={debug} onChange={e=>setDebug(e.target.checked)}/> Include detailed per-file diagnostics</label>
+              <label className="checkbox" hidden={!advanced}><input type="checkbox" checked={debug} onChange={e=>setDebug(e.target.checked)}/> Include detailed per-file diagnostics</label>
             </div>
+            <button className="small-link advanced-link" aria-expanded={advanced} onClick={()=>{setAdvanced(v=>!v);if(advanced){setZone(appliedZone===timeZone?"local":appliedZone==="UTC"?"UTC":"custom");if(appliedZone!==timeZone&&appliedZone!=="UTC")setCustomZone(appliedZone);}}}>{advanced?"▾ Hide advanced options":"▸ Advanced options"}</button>
             <div className="action-bar"><span><Icon name="shield" size={17}/> Review changes before running.</span><div className="button-row"><button className="secondary" disabled={!!busy||!ready.length||shownZone!==appliedZone} onClick={()=>void run(true)}>Dry run</button><button className="primary" disabled={!!busy||!ready.length||shownZone!==appliedZone||(mode==='overwrite'&&!overwrite)} onClick={()=>void run(false)}>Restore {number(ready.length)} photos <Icon name="arrow"/></button></div></div>
           </section>}
           {view==='results'&&<section>
