@@ -29,7 +29,7 @@ import java.util.function.Function;
 
 public class Main extends Application {
 
-    private String version = "0.12";
+    private String version = "0.13";
     private Stage stage;
     private MainView view;
 
