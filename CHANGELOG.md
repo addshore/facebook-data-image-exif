@@ -1,3 +1,11 @@
+#### 0.14 (unreleased)
+
+* Rewrite in TypeScript with a shared browser and desktop interface; no Java or separate ExifTool runtime required.
+* Restore JPEG, PNG and WebP metadata locally without recompressing photos.
+* Support ZIP input and output, reviewable metadata changes, timezone selection, dry runs, optional backups and downloadable reports.
+* Improve layout and path validation, and support additional photo metadata in posts and Messenger exports.
+* Add regression, browser end-to-end and native desktop smoke tests, plus Cloudflare Pages deployment configuration.
+
 #### 0.13 (23 December 2026)
 
 * Support both newer Facebook export directory layouts (`your_activity_across_facebook` and `your_facebook_activity`), as well as the original `posts` layout ([#24](https://github.com/addshore/facebook-data-image-exif/issues/24)).

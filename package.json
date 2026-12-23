@@ -1,0 +1,39 @@
+{
+  "name": "facebook-data-image-exif",
+  "version": "0.14.0",
+  "private": true,
+  "description": "Restore original photo metadata from Facebook exports entirely on your device",
+  "license": "MIT",
+  "author": "Addshore",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "desktop": "npm run build && electron .",
+    "package:desktop": "npm run build && electron-builder --config electron-builder.yml --publish never",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name facebook-data-image-exif"
+  },
+  "dependencies": {
+    "@zip.js/zip.js": "2.28.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "typescript": "6.0.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2",
+    "wrangler": "4.94.0"
+  }
+}
