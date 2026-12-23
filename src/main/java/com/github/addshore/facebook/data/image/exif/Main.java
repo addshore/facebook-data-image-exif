@@ -21,6 +21,7 @@ import org.apache.commons.io.FilenameUtils;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -28,7 +29,6 @@ import java.util.function.Function;
 
 public class Main extends Application {
 
-    private static final String POSTS_DIRECTORY = "posts";
     private String version = "0.12";
     private Stage stage;
     private MainView view;
@@ -184,16 +184,6 @@ public class Main extends Application {
     private EventHandler<ActionEvent> getButtonClickEventHandler( Boolean dryRun ) {
         return new EventHandler<ActionEvent>(){
 
-            private File getPostsDirFromInput( String input ) {
-                File inputFile = new File( view.dirInput.getText() );
-
-                if( inputFile.getPath().endsWith(POSTS_DIRECTORY) ) {
-                    return inputFile;
-                }
-
-                return new File( inputFile.getPath() + File.separator + POSTS_DIRECTORY );
-            }
-
             @Override
             public void handle(ActionEvent t){
                 if( view.toolInput.getText().isEmpty() || view.dirInput.getText().isEmpty() ) {
@@ -222,9 +212,11 @@ public class Main extends Application {
                     return;
                 }
 
-                File dirFile = getPostsDirFromInput( view.dirInput.getText() );
-                if(!dirFile.exists() || !dirFile.isDirectory()) {
-                    Alert alert = new Alert(Alert.AlertType.ERROR, "Directory does not exist: " + dirFile.getPath(), ButtonType.OK);
+                final File dirFile;
+                try {
+                    dirFile = ExportPaths.findPostsDirectory(new File(view.dirInput.getText()));
+                } catch (IOException e) {
+                    Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage(), ButtonType.OK);
                     alert.showAndWait();
                     return;
                 }
