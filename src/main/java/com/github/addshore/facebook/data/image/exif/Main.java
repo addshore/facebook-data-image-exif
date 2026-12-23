@@ -13,17 +13,17 @@ import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.TextField;
+import javafx.stage.DirectoryChooser;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import org.apache.commons.io.FilenameUtils;
 
-import javax.swing.*;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 
 public class Main extends Application {
@@ -145,38 +145,40 @@ public class Main extends Application {
 
         view.runButton.setOnAction(this.getButtonClickEventHandler(false));
         view.dryRunButton.setOnAction(this.getButtonClickEventHandler(true));
-        view.dirInputBrowse.setOnAction(this.getBrowseButtonClickEventHandler(view.dirInput, JFileChooser.DIRECTORIES_ONLY));
-        view.toolInputBrowse.setOnAction(this.getBrowseButtonClickEventHandler(view.toolInput, JFileChooser.FILES_ONLY));
+        view.dirInputBrowse.setOnAction(getBrowseButtonClickEventHandler(view.dirInput, initialDirectory -> {
+            DirectoryChooser chooser = new DirectoryChooser();
+            chooser.setTitle("Select extracted Facebook export");
+            chooser.setInitialDirectory(initialDirectory);
+            return chooser.showDialog(stage);
+        }));
+        view.toolInputBrowse.setOnAction(getBrowseButtonClickEventHandler(view.toolInput, initialDirectory -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Select ExifTool executable");
+            chooser.setInitialDirectory(initialDirectory);
+            return chooser.showOpenDialog(stage);
+        }));
 
         return new Scene(view.dataEntryView, 540, 330);
     }
 
-    private EventHandler<ActionEvent> getBrowseButtonClickEventHandler( TextField input, int selectionMode ) {
-        return new EventHandler<ActionEvent>(){
-            @Override
-            public void handle(ActionEvent t){
-                JFileChooser chooser = new JFileChooser();
-
-                // Add listener on chooser to detect changes to selected file
-                chooser.addPropertyChangeListener(new PropertyChangeListener() {
-                    public void propertyChange(PropertyChangeEvent evt) {
-                        if (JFileChooser.SELECTED_FILE_CHANGED_PROPERTY
-                                .equals(evt.getPropertyName())) {
-                            JFileChooser chooser = (JFileChooser)evt.getSource();
-                            try{
-                                File curFile = chooser.getSelectedFile();
-                                input.setText(curFile.getPath());
-                            } catch( Exception ignored ) {
-
-                            }
-                        }
-                    }
-                });
-
-                chooser.setFileSelectionMode(selectionMode);
-                chooser.showOpenDialog(null);
+    static EventHandler<ActionEvent> getBrowseButtonClickEventHandler(
+            TextField input, Function<File, File> chooser) {
+        return event -> {
+            File selected = chooser.apply(getInitialBrowseDirectory(input.getText()));
+            // A cancelled chooser returns null, so keep the existing path in the field.
+            if (selected != null) {
+                input.setText(selected.getPath());
             }
         };
+    }
+
+    private static File getInitialBrowseDirectory(String input) {
+        if (input.isEmpty()) {
+            return null;
+        }
+        File path = new File(input).getAbsoluteFile();
+        File directory = path.isDirectory() ? path : path.getParentFile();
+        return directory != null && directory.isDirectory() ? directory : null;
     }
 
     private EventHandler<ActionEvent> getButtonClickEventHandler( Boolean dryRun ) {
